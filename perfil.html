@@ -3,140 +3,211 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi Crack - Perfil del Jugador</title>
+    <title>Mi Crack - Perfil Oficial</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body class="bg-gray-900 text-white font-sans min-h-screen">
+<body class="bg-gray-900 text-white font-sans min-h-screen pb-10">
 
     <!-- Cabecera del Jugador -->
-    <header class="bg-gradient-to-r from-green-600 to-blue-600 p-6 shadow-lg rounded-b-3xl">
-        <div class="flex items-center justify-between">
-            <div>
-                <h1 class="text-3xl font-bold">Jugador <span id="nombre-jugador">...</span></h1>
-                <p class="text-gray-200 mt-1">Categoría Formativa</p>
+    <header class="bg-gradient-to-br from-gray-800 to-gray-900 p-6 shadow-2xl rounded-b-[2rem] border-b border-gray-700 relative overflow-hidden">
+        <div class="flex items-center space-x-5 relative z-10">
+            <div class="relative">
+                <img id="foto-jugador" src="https://cdn-icons-png.flaticon.com/512/1144/1144760.png" alt="Foto" class="w-24 h-24 rounded-full object-cover object-top border-4 border-green-500 shadow-[0_0_15px_rgba(34,197,94,0.4)]">
+                <div class="absolute -bottom-2 -right-2 bg-yellow-500 text-gray-900 text-xs font-bold px-2 py-1 rounded-full border-2 border-gray-900">
+                    ID: <span id="id-display">...</span>
+                </div>
             </div>
-            <div class="bg-white text-gray-900 rounded-full h-16 w-16 flex items-center justify-center font-bold text-xl border-4 border-yellow-400 shadow-[0_0_15px_rgba(250,204,21,0.6)]">
-                <span id="partidos-jugados">0</span>P
+            
+            <div class="flex-1">
+                <h1 id="nombre-jugador" class="text-2xl font-black tracking-tight leading-tight uppercase text-gray-100">Cargando...</h1>
+                <p id="equipo-jugador" class="text-green-400 font-semibold text-sm mb-2 mt-1">Club / Academia</p>
+                <div class="flex flex-wrap gap-2">
+                    <span id="posicion-jugador" class="bg-gray-700 text-xs px-2 py-1 rounded text-gray-300 font-bold">POS</span>
+                    <span id="categoria-jugador" class="bg-gray-700 text-xs px-2 py-1 rounded text-gray-300">Cat: -</span>
+                    <span id="ano-jugador" class="bg-gray-700 text-xs px-2 py-1 rounded text-gray-300">Nac: -</span>
+                </div>
             </div>
         </div>
     </header>
 
     <main class="p-4 max-w-md mx-auto mt-4 space-y-6">
         
-        <!-- Pantalla de Carga -->
         <div id="loading" class="text-center py-10">
-            <div class="animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-green-500 mx-auto mb-4"></div>
-            <p class="text-gray-400">Cargando estadísticas históricas...</p>
+            <div class="animate-spin rounded-full h-10 w-10 border-t-4 border-b-4 border-green-500 mx-auto mb-4"></div>
+            <p class="text-gray-400">Analizando métricas del jugador...</p>
         </div>
 
-        <!-- Contenedor de Estadísticas (Oculto hasta cargar) -->
         <div id="stats-container" class="hidden space-y-6">
+
+            <!-- Filtro por Equipo -->
+            <div class="bg-gray-800 p-3 rounded-xl shadow-lg border border-gray-700">
+                <label for="filtro-equipo" class="block text-xs uppercase font-bold tracking-wider text-gray-400 mb-1">
+                    Filtrar estadísticas por equipo
+                </label>
+                <select id="filtro-equipo" onchange="aplicarFiltroEquipo()" class="w-full bg-gray-900 text-white font-semibold text-sm rounded-lg p-2.5 border border-gray-600 focus:ring-2 focus:ring-green-500 outline-none">
+                    <option value="TODOS">Todos los equipos (Acumulado Total)</option>
+                </select>
+            </div>
             
+            <!-- Resumen Rápido -->
+            <div class="flex justify-between bg-gray-800 p-4 rounded-xl shadow-lg border border-gray-700">
+                <div class="text-center">
+                    <p class="text-gray-400 text-xs uppercase font-bold tracking-wider">Partidos</p>
+                    <p id="partidos-jugados" class="text-2xl font-black text-white">0</p>
+                </div>
+                <div class="w-px bg-gray-600"></div>
+                <div class="text-center">
+                    <p class="text-gray-400 text-xs uppercase font-bold tracking-wider">Minutos</p>
+                    <p id="minutos-totales" class="text-2xl font-black text-white">0</p>
+                </div>
+                <div class="w-px bg-gray-600"></div>
+                <div class="text-center">
+                    <p class="text-gray-400 text-xs uppercase font-bold tracking-wider">Remates</p>
+                    <p id="remates-totales" class="text-2xl font-black text-yellow-400">0</p>
+                </div>
+            </div>
+
             <!-- Gráfico de Radar -->
             <div class="bg-gray-800 p-4 rounded-2xl shadow-lg border border-gray-700">
-                <h2 class="text-center font-bold text-gray-300 mb-4 uppercase tracking-wider text-sm">Perfil de Rendimiento</h2>
+                <h2 class="text-center font-bold text-gray-300 mb-4 uppercase tracking-widest text-xs">Atributos Tácticos</h2>
                 <div class="relative h-64">
                     <canvas id="radarChart"></canvas>
                 </div>
             </div>
 
-            <!-- Tarjetas de Resumen Numérico -->
+            <!-- Tarjetas de Efectividad -->
             <div class="grid grid-cols-2 gap-4">
-                <div class="bg-gray-800 p-4 rounded-2xl shadow-lg border border-gray-700 flex flex-col items-center">
-                    <span class="text-gray-400 text-sm">Efectividad Pases</span>
-                    <span id="efectividad-pases" class="text-3xl font-bold text-green-400">0%</span>
+                <div class="bg-gray-800 p-5 rounded-2xl shadow-lg border border-gray-700 flex flex-col items-center justify-center">
+                    <span class="text-gray-400 text-xs uppercase font-bold mb-1">Precisión de Pase</span>
+                    <span id="efectividad-pases" class="text-4xl font-black text-green-400">0%</span>
                 </div>
-                <div class="bg-gray-800 p-4 rounded-2xl shadow-lg border border-gray-700 flex flex-col items-center">
-                    <span class="text-gray-400 text-sm">Efectividad Duelos</span>
-                    <span id="efectividad-duelos" class="text-3xl font-bold text-blue-400">0%</span>
-                </div>
-                <div class="bg-gray-800 p-4 rounded-2xl shadow-lg border border-gray-700 flex flex-col items-center">
-                    <span class="text-gray-400 text-sm">Remates al Arco</span>
-                    <span id="remates-totales" class="text-3xl font-bold text-yellow-400">0</span>
-                </div>
-                <div class="bg-gray-800 p-4 rounded-2xl shadow-lg border border-gray-700 flex flex-col items-center">
-                    <span class="text-gray-400 text-sm">Minutos Jugados</span>
-                    <span id="minutos-totales" class="text-3xl font-bold text-white">0</span>
+                <div class="bg-gray-800 p-5 rounded-2xl shadow-lg border border-gray-700 flex flex-col items-center justify-center">
+                    <span class="text-gray-400 text-xs uppercase font-bold mb-1">Duelos Ganados</span>
+                    <span id="efectividad-duelos" class="text-4xl font-black text-blue-400">0%</span>
                 </div>
             </div>
             
-            <!-- Botón de compartir -->
-            <button onclick="compartirPerfil()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition-colors">
-                Compartir Perfil 📲
+            <button onclick="compartirPerfil()" class="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-400 hover:to-green-500 text-gray-900 font-black uppercase tracking-wide py-4 px-4 rounded-xl shadow-lg transition-transform active:scale-95">
+                📲 Compartir Carta de Jugador
             </button>
         </div>
     </main>
 
     <script>
-        // PEGA AQUÍ TU URL DE GOOGLE APPS SCRIPT
-        const URL_GOOGLE_SCRIPT = "https://script.google.com/macros/s/AKfycbwKdGv_hbn9cDO7VgMPFH8ZbHTG5QBxoEovEF_hWweiirU-oNZMRM6mV4MPQ00z-SY/exec"; 
+        const URL_GOOGLE_SCRIPT = "TU_URL_DE_APPS_SCRIPT_AQUI"; 
 
         const urlParams = new URLSearchParams(window.location.search);
         const idJugador = urlParams.get('id');
 
+        let datosGlobales = null;
+        let radarInstance = null;
+
         if (!idJugador) {
-            alert("Error: No se proporcionó el ID del jugador en el enlace.");
+            alert("Error: No se proporcionó el ID del jugador.");
         } else {
-            document.getElementById('nombre-jugador').innerText = idJugador;
+            document.getElementById('id-display').innerText = idJugador;
             cargarEstadisticas();
         }
 
         async function cargarEstadisticas() {
             try {
-                // Hacer la petición GET al backend
                 const respuesta = await fetch(`${URL_GOOGLE_SCRIPT}?id=${idJugador}`);
                 const datos = await respuesta.json();
 
                 if (datos.status === "exito") {
-                    mostrarDatos(datos.estadisticas);
+                    datosGlobales = datos;
+                    inicializarVista(datos);
                 } else {
-                    alert("Error desde el servidor: " + datos.mensaje);
+                    alert("Error: " + datos.mensaje);
                 }
             } catch (error) {
-                alert("Error de conexión al cargar las estadísticas.");
-                console.error(error);
+                alert("Error de conexión al cargar el perfil.");
             }
         }
 
-        function mostrarDatos(stats) {
-            // Ocultar carga, mostrar datos
+        function inicializarVista(datos) {
+            const perfil = datos.perfil;
+
+            document.getElementById('foto-jugador').src = perfil.foto;
+            document.getElementById('nombre-jugador').innerText = perfil.nombre;
+            document.getElementById('equipo-jugador').innerText = perfil.equipo;
+            document.getElementById('posicion-jugador').innerText = perfil.posicion;
+            document.getElementById('categoria-jugador').innerText = "Cat: " + perfil.categoria;
+            document.getElementById('ano-jugador').innerText = "Nac: " + perfil.año;
+
+            // Llenar selector de equipos dinámicamente
+            const select = document.getElementById('filtro-equipo');
+            select.innerHTML = '<option value="TODOS">Todos los equipos (Acumulado Total)</option>';
+
+            if (datos.equipos && datos.equipos.length > 0) {
+                datos.equipos.forEach(eq => {
+                    const option = document.createElement('option');
+                    option.value = eq;
+                    option.textContent = eq;
+                    select.appendChild(option);
+                });
+            }
+
             document.getElementById('loading').classList.add('hidden');
             document.getElementById('stats-container').classList.remove('hidden');
 
-            // Cálculos de porcentajes
+            renderizarStats(datos.estadisticas);
+        }
+
+        function aplicarFiltroEquipo() {
+            if (!datosGlobales) return;
+            const seleccion = document.getElementById('filtro-equipo').value;
+
+            if (seleccion === "TODOS") {
+                document.getElementById('equipo-jugador').innerText = datosGlobales.perfil.equipo;
+                renderizarStats(datosGlobales.estadisticas);
+            } else {
+                document.getElementById('equipo-jugador').innerText = seleccion;
+                const statsEquipo = datosGlobales.estadisticasPorEquipo[seleccion] || {
+                    partidosJugados: 0, minutosTotales: 0,
+                    pasesCorrectos: 0, pasesFallados: 0,
+                    duelosGanados: 0, duelosPerdidos: 0,
+                    perdidasBalon: 0, rematesArco: 0
+                };
+                renderizarStats(statsEquipo);
+            }
+        }
+
+        function renderizarStats(stats) {
             const totalPases = stats.pasesCorrectos + stats.pasesFallados;
             const pctPases = totalPases > 0 ? Math.round((stats.pasesCorrectos / totalPases) * 100) : 0;
             
             const totalDuelos = stats.duelosGanados + stats.duelosPerdidos;
             const pctDuelos = totalDuelos > 0 ? Math.round((stats.duelosGanados / totalDuelos) * 100) : 0;
 
-            // Llenar tarjetas
             document.getElementById('partidos-jugados').innerText = stats.partidosJugados;
+            document.getElementById('minutos-totales').innerText = stats.minutosTotales;
+            document.getElementById('remates-totales').innerText = stats.rematesArco;
             document.getElementById('efectividad-pases').innerText = `${pctPases}%`;
             document.getElementById('efectividad-duelos').innerText = `${pctDuelos}%`;
-            document.getElementById('remates-totales').innerText = stats.rematesArco;
-            document.getElementById('minutos-totales').innerText = stats.minutosTotales;
 
-            // Dibujar el Gráfico de Radar
             const ctx = document.getElementById('radarChart').getContext('2d');
-            new Chart(ctx, {
+            if (radarInstance) {
+                radarInstance.destroy();
+            }
+
+            radarInstance = new Chart(ctx, {
                 type: 'radar',
                 data: {
-                    labels: ['Pases Correctos', 'Duelos Ganados', 'Remates', 'Recuperaciones (Control)', 'Participación (Min)'],
+                    labels: ['Pases', 'Duelos', 'Remates', 'Control', 'Resistencia'],
                     datasets: [{
-                        label: 'Rendimiento',
-                        // Usamos los datos brutos. En un futuro puedes normalizarlos del 1 al 10.
+                        label: 'Atributos',
                         data: [
                             stats.pasesCorrectos, 
                             stats.duelosGanados, 
                             stats.rematesArco, 
-                            (stats.pasesCorrectos + stats.duelosGanados) - stats.perdidasBalon, // Fórmula básica de control
-                            stats.minutosTotales / 10 // Escalado para no deformar el gráfico
+                            Math.max(0, (stats.pasesCorrectos + stats.duelosGanados) - stats.perdidasBalon),
+                            stats.minutosTotales / 5
                         ],
-                        backgroundColor: 'rgba(34, 197, 94, 0.4)', // Verde Tailwind
+                        backgroundColor: 'rgba(34, 197, 94, 0.4)',
                         borderColor: 'rgba(34, 197, 94, 1)',
-                        pointBackgroundColor: 'rgba(250, 204, 21, 1)', // Amarillo Tailwind
+                        pointBackgroundColor: 'white',
                         borderWidth: 2,
                     }]
                 },
@@ -145,9 +216,9 @@
                     maintainAspectRatio: false,
                     scales: {
                         r: {
-                            angleLines: { color: 'rgba(255, 255, 255, 0.2)' },
-                            grid: { color: 'rgba(255, 255, 255, 0.2)' },
-                            pointLabels: { color: '#9ca3af', font: { size: 12 } },
+                            angleLines: { color: 'rgba(255,255,255,0.1)' },
+                            grid: { color: 'rgba(255,255,255,0.1)' },
+                            pointLabels: { color: '#9ca3af', font: { size: 11, weight: 'bold' } },
                             ticks: { display: false, beginAtZero: true }
                         }
                     },
@@ -160,7 +231,7 @@
             if (navigator.share) {
                 navigator.share({
                     title: 'Perfil Mi Crack',
-                    text: `Mira las estadísticas oficiales de ${idJugador} en Mi Crack ⚽📊`,
+                    text: `Mira la carta oficial de ${document.getElementById('nombre-jugador').innerText} ⚽📊`,
                     url: window.location.href
                 });
             } else {
