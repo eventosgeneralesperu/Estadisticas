@@ -120,9 +120,13 @@
             if(confirm("¿Seguro que deseas finalizar y guardar el partido?")) {
                 document.getElementById('loading-overlay').classList.remove('hidden');
                 
+                const rivalInput = prompt("¿Contra quién jugaron hoy?") || "Rival Desconocido";
+                const equipoInput = prompt("¿Con qué equipo jugó hoy? (Déjalo vacío para usar su club principal)") || "";
+
                 const payload = {
                     ID_Jugador: idJugador,
-                    Rival: prompt("¿Contra quién jugaron hoy?") || "Rival Desconocido",
+                    Rival: rivalInput,
+                    Equipo: equipoInput,
                     Minutos_Jugados: document.getElementById('tiempo-cancha').innerText,
                     ...estadisticas
                 };
@@ -137,7 +141,6 @@
                     
                     alert("¡Estadísticas guardadas con éxito!");
                     window.location.reload();
-                    
                 } catch (error) {
                     alert("Hubo un error al guardar. Revisa tu conexión a internet.");
                     document.getElementById('loading-overlay').classList.add('hidden');
